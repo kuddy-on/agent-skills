@@ -139,13 +139,15 @@ agent-skills/
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
-└── README.zh-CN.md
+├── README.zh-CN.md
+└── RELEASING.md
 ```
 
 ## 贡献与支持
 
-提交 Pull Request 前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，使用问题请参考
-[SUPPORT.md](SUPPORT.md)。安全漏洞请按照 [SECURITY.md](SECURITY.md) 私下报告。
+提交 Pull Request 前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，发布流程见
+[RELEASING.md](RELEASING.md)，使用问题请参考 [SUPPORT.md](SUPPORT.md)。安全漏洞请按照
+[SECURITY.md](SECURITY.md) 私下报告。
 
 ## 许可证
 

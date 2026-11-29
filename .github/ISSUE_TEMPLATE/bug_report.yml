@@ -1,6 +1,7 @@
 name: Bug report
 description: Report reproducible incorrect behavior in a skill.
 title: "bug: "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:

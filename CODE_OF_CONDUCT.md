@@ -51,9 +51,10 @@ is officially representing the community in public spaces.
 ## Enforcement
 
 Abusive, harassing, or otherwise unacceptable behavior may be reported privately
-through the repository's GitHub private vulnerability reporting form with
-`Code of Conduct` in the report title. All complaints will be reviewed and
-investigated promptly and fairly.
+to the repository maintainer through GitHub account contact channels without
+exposing unnecessary personal information. Do not use the GitHub private
+vulnerability reporting channel for non-security Code of Conduct reports. All
+complaints will be reviewed and investigated promptly and fairly.
 
 Community leaders are obligated to respect the privacy and security of the
 reporter of any incident.
