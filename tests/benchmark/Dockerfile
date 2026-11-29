@@ -1,4 +1,4 @@
-FROM node:24.17.0-bookworm-slim
+FROM node:24.22.3-bookworm-slim
 
 ARG CODEX_VERSION=0.172.0
 ARG TEA_VERSION=0.14.0
