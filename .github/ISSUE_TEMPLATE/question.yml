@@ -1,6 +1,7 @@
 name: Question
 description: Ask for help using or configuring a skill.
 title: "question: "
+labels: ["question"]
 body:
   - type: dropdown
     id: skill

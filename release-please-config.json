@@ -2,10 +2,14 @@
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "packages": {
     ".": {
+      "bump-minor-pre-major": true,
+      "draft": true,
       "include-component-in-tag": false,
+      "include-v-in-tag": true,
       "initial-version": "0.1.0",
       "package-name": "agent-skills",
-      "release-type": "simple"
+      "release-type": "simple",
+      "versioning": "default"
     }
   }
 }

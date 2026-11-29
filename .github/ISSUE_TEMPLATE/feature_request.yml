@@ -1,6 +1,7 @@
 name: Feature request
 description: Propose a focused improvement to a skill or repository tooling.
 title: "feat: "
+labels: ["enhancement"]
 body:
   - type: dropdown
     id: skill

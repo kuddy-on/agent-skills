@@ -2,14 +2,17 @@
 
 ## Supported versions
 
-This repository does not publish versioned releases. Security fixes are applied
-to the latest commit on the `main` branch. Users should update installed skills
-before reporting an issue that may already be fixed.
+Before the first `v0.1.0` release, security fixes are applied to the default
+`main` branch. Once `0.x` releases begin, only the latest `0.x` release line is
+supported; fixes enter protected `main` through required checks and ship in the
+next release. Users should update installed skills before reporting an issue
+that may already be fixed.
 
 ## Reporting a vulnerability
 
 Do not open a public issue for suspected vulnerabilities, leaked credentials, or
-privacy-sensitive findings.
+privacy-sensitive findings. Do not use the security advisory channel for
+ordinary bugs, usage questions, or Code of Conduct reports.
 
 Use GitHub's private vulnerability reporting for this repository:
 

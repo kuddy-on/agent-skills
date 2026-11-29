@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- Explain what changed and why. -->
+<!-- Explain what changed and why. Link the tracking issue with `Closes #<number>` when applicable. -->
 
 ## Validation
 
@@ -8,6 +8,7 @@
 
 ## Checklist
 
+- [ ] Linked the tracking issue (`Closes #<number>`), when applicable.
 - [ ] The change is focused and contains no unrelated files.
 - [ ] Behavior changes include tests.
 - [ ] Public usage changes update both READMEs.

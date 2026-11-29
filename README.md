@@ -161,12 +161,14 @@ agent-skills/
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
-└── README.zh-CN.md
+├── README.zh-CN.md
+└── RELEASING.md
 ```
 
 ## Contributing and support
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request and
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request,
+[RELEASING.md](RELEASING.md) for the release process, and
 [SUPPORT.md](SUPPORT.md) for usage help. Please report vulnerabilities privately
 according to [SECURITY.md](SECURITY.md).
 

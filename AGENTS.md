@@ -58,21 +58,39 @@ for behavior changes and integration coverage for Gitea API or merge flows.
 There is no stated coverage threshold; meaningful boundary and failure-path
 coverage is expected.
 
-## Commit & Pull Request Guidelines
+## Commit, Issue & Pull Request Guidelines
 
-Use Conventional Commits with short imperative summaries because Release Please
-derives versions and changelogs from commit history on `main` (for example
-`fix(merge): reject a changed PR head`, `feat(release): add tag prefix option`,
-or `!`/`BREAKING CHANGE` for breaking changes).
+- Track each authorized feature or defect fix under one primary GitHub issue
+  with scope and acceptance criteria limited to code/docs and automated
+  tests/CI (never bind private deployment or operations verification to a
+  public issue). Reuse that issue through implementation, CI, and merge.
+- Use Conventional Commits with short imperative summaries (including the final
+  squash-merge PR title) because Release Please derives versions and changelogs
+  from commit history on `main` (for example `fix(merge): reject a changed PR
+  head`, `feat(release): add tag prefix option`, or `!`/`BREAKING CHANGE` for
+  breaking changes).
+- Keep pull requests focused, link the tracking issue with `Closes #<number>`
+  so merging closes it automatically, list validation results, and add tests
+  for behavior changes. Update both `README.md` and `README.zh-CN.md` when
+  public usage changes. Complete the PR checklist and exclude credentials,
+  private URLs, personal data, caches, and absolute local paths.
+- After merge or handoff, remove unneeded temporary worktrees and merged local
+  task branches (after confirming no unmerged unique commits remain), and prune
+  stale remote-tracking references safely (`git remote prune origin --dry-run`
+  first).
 
-Keep pull requests focused. Explain what changed and why, list validation, and
-link relevant issues. Add tests for behavior changes. Update both `README.md`
-and `README.zh-CN.md` when public usage changes. Complete the PR checklist and
-exclude credentials, private URLs, personal data, caches, and absolute local
-paths.
+## CI, Release & Security Hygiene
 
-## Security & Skill Design
-
-Never embed Gitea credentials or installation-specific assumptions. Keep
-credentials in Tea's local store, use explicit inputs, fail safely, and follow
-`SECURITY.md` for private vulnerability reports.
+- Pin every external GitHub Action in `.github/workflows/` to a reviewed full
+  40-character commit SHA with a version comment, use `ubuntu-24.04` runners,
+  set `persist-credentials: false` on `actions/checkout`, and grant minimal
+  job-level `permissions`.
+- Do not upload downloadable Actions artifacts from CI or release workflows.
+  Keep `DOCKER_BUILD_RECORD_UPLOAD=false` when Docker runs in CI.
+- Release strictly through the Release Please workflow documented in
+  `RELEASING.md`; never manually bump versions, overwrite published releases,
+  or move published tags. Distinguish workflow edits, passing CI, and a
+  published release in reports.
+- Never embed Gitea credentials or installation-specific assumptions. Keep
+  credentials in Tea's local store, use explicit inputs, fail safely, and
+  follow `SECURITY.md` for private vulnerability reports.

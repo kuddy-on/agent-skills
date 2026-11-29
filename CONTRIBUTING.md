@@ -12,12 +12,14 @@ Thank you for contributing to Agent Skills.
 
 ## Pull requests
 
-1. Keep each pull request focused on one behavior or concern.
+1. Keep each pull request focused on one behavior or concern and link the
+   tracking issue (`Closes #<number>`) when applicable.
 2. Explain the user-visible behavior and the reason for the change.
 3. Add or update tests for behavior changes.
 4. Update both READMEs when public usage or installation changes.
 5. Confirm that generated output, caches, credentials, and local absolute paths
    are not included.
+6. DCO `Signed-off-by` commit trailers are not required for this repository.
 
 ## Skill structure
 
@@ -63,18 +65,13 @@ only the temporary Gitea instance created by the test.
 
 ## Releases
 
-Release Please runs after each push to `main`. It maintains a release pull
-request from Conventional Commits, then creates the version tag and GitHub
-Release after that pull request is merged. The `simple` releaser updates
-`version.txt` and `CHANGELOG.md`.
+Release Please runs on pushes to `main` and publishes version tags and GitHub
+Releases from Conventional Commits via a three-stage `prepare` -> `publish` ->
+`release-pr` workflow with `draft: true` verification. See
+[RELEASING.md](RELEASING.md) for the release process, versioning rules, and
+optional minimal-permission Release GitHub App configuration.
 
-The workflow uses its job-scoped `github.token`; no separate release secret is
-required. Repository Actions settings must allow GitHub Actions to create and
-approve pull requests. Checks created for a `GITHUB_TOKEN`-authored release
-pull request require a maintainer with write access to approve them before they
-run.
-
-Merge a release pull request only after its required checks pass and all review
+Merge a release pull request only after all required checks pass and all review
 conversations are resolved. Use `fix:`, `feat:`, or a `!`/`BREAKING CHANGE`
 footer to select patch, minor, or major SemVer increments.
 
