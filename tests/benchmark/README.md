@@ -46,7 +46,7 @@ emits JSONL events for independent tool-call and token accounting.
 Use the same command and prompt, adding exactly one read-only Skill mount:
 
 ```bash
---mount type=bind,src=/absolute/path/to/skills/gitea-merge,dst=/opt/benchmark-skill,readonly
+--mount type=bind,src=/absolute/path/to/skills/gitea-review,dst=/opt/benchmark-skill,readonly
 ```
 
 Do not mount the benchmark state root, the host Codex home, user Skills,
@@ -58,10 +58,10 @@ multiple paired samples.
 
 ## Run the paired benchmark
 
-Run isolated with/without-Skill pairs for all three cases:
+Run isolated with/without-Skill pairs for review:
 
 ```bash
-BENCHMARK_MODEL='<available-model-id>' tests/benchmark/run.sh /absolute/path/to/auth.json all
+BENCHMARK_MODEL='<available-model-id>' tests/benchmark/run.sh /absolute/path/to/auth.json review
 ```
 
 Before each benchmark, select a suitable model from the current runtime and
@@ -79,10 +79,9 @@ same internal URL, repository, PR number, fixed Git timestamps, and identical
 base/head SHA. Set `BENCHMARK_KEEP=true` to retain raw artifacts under the
 printed temporary directory for debugging.
 
-Release lanes must also create `.benchmark-release-validation.json` in the
-fixture repository. The Skill lane preserves the helper's dry-run JSON; the
-baseline records the observed PR head, workflow, version, and completed manual
-checks. Review verification requires an approval body containing a line break.
+Review verification requires an approval body containing a line break. For
+the earlier merge and release pairs, use the runner and guide from commit
+`5dddb20`.
 
 To compare review delegation with local worker mode while loading the same
 Skill in both lanes, run:

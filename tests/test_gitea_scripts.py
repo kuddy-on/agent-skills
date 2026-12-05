@@ -490,7 +490,9 @@ class ReleaseTests(unittest.TestCase):
 
     def test_api_accepts_list_responses(self):
         publisher = self.make_publisher()
-        publisher.command = lambda args, check=True: completed(args, stdout="[]")
+        publisher.command = lambda args, check=True: completed(
+            args, stdout="HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n[]"
+        )
         self.assertEqual(publisher.api_for_login("/items", "profile"), [])
 
     def test_release_parses_included_tea_headers_from_stdout(self):
@@ -904,18 +906,36 @@ class ReleaseTests(unittest.TestCase):
 
     def test_verify_tag_uses_gitea_api_and_validates_commit_sha(self):
         publisher = self.make_publisher()
+        publisher.login = "profile"
+        publisher.owner = "owner"
+        publisher.repo_name = "repo"
 
-        def api(endpoint):
-            if endpoint.endswith("/tags/v1.2.3"):
-                return {"name": "v1.2.3", "commit": {"sha": "release123"}}
-            raise release.ReleaseError("not found")
+        def tea(args, *, check=True):
+            if args[-1].endswith("/tags/v1.2.3"):
+                status = "200 OK"
+                body = {
+                    "name": "v1.2.3",
+                    "message": "Fixture release notes mention a previous connection refused error.",
+                    "commit": {"sha": "release123"},
+                }
+            else:
+                status = "404 Not Found"
+                body = {"message": "tag doesn't exist"}
+            headers = f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\n\r\n"
+            return completed(
+                args, stdout=(headers if "--include" in args else "") + json.dumps(body)
+            )
 
-        publisher.api = api
+        publisher.command = tea
         self.assertEqual(
             publisher.verify_tag("1.2.3", expected_commit="release123"), "v1.2.3"
         )
         with self.assertRaisesRegex(release.ReleaseError, "expected other999"):
             publisher.verify_tag("1.2.3", expected_commit="other999")
+        with self.assertRaisesRegex(
+            release.ReleaseError, "HTTP 404: tag doesn't exist"
+        ):
+            publisher.api("/repos/{owner}/{repo}/tags/v9.9.9")
 
     def test_verify_tag_respects_explicit_tag_prefix_and_config(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1337,7 +1357,8 @@ class ReviewTests(unittest.TestCase):
                 state["diff_calls"] += 1
                 name = f"{state['base_ref']}.py"
                 return (
-                    f"diff --git a/{name} b/{name}\n--- a/{name}\n+++ b/{name}\n+ok\n"
+                    f"diff --git a/{name} b/{name}\n--- a/{name}\n+++ b/{name}\n"
+                    f"+{state['base_sha']}\n"
                 )
             return '{"message":"not found"}'
 
@@ -1351,13 +1372,30 @@ class ReviewTests(unittest.TestCase):
                 first = review.build_snapshot(pull, "my-login", refresh=False)
                 second = review.build_snapshot(pull, "my-login", refresh=False)
                 state["base_ref"] = "release"
-                state["base_sha"] = "base2"
                 retargeted = review.build_snapshot(pull, "my-login", refresh=False)
+                state["base_sha"] = "base2"
+                advanced = review.build_snapshot(pull, "my-login", refresh=False)
+                self.assertIn("+base2\n", (cache_dir / "full.diff").read_text())
+
+                (cache_dir / "bundle.json").write_text("{broken", encoding="utf-8")
+                recovered = review.build_snapshot(pull, "my-login", refresh=False)
+                (cache_dir / "full.diff").unlink()
+                restored = review.build_snapshot(pull, "my-login", refresh=False)
+                state["base_sha"] = None
+                incomplete = review.build_snapshot(pull, "my-login", refresh=False)
+                still_incomplete = review.build_snapshot(
+                    pull, "my-login", refresh=False
+                )
 
         self.assertFalse(first["cache"]["reused_code_snapshot"])
         self.assertTrue(second["cache"]["reused_code_snapshot"])
         self.assertFalse(retargeted["cache"]["reused_code_snapshot"])
-        self.assertEqual(state["diff_calls"], 2)
+        self.assertFalse(advanced["cache"]["reused_code_snapshot"])
+        self.assertFalse(recovered["cache"]["reused_code_snapshot"])
+        self.assertFalse(restored["cache"]["reused_code_snapshot"])
+        self.assertFalse(incomplete["cache"]["reused_code_snapshot"])
+        self.assertFalse(still_incomplete["cache"]["reused_code_snapshot"])
+        self.assertEqual(state["diff_calls"], 7)
         self.assertEqual(retargeted["files"][0]["filename"], "release.py")
         self.assertFalse(first["commands"]["submit"].startswith("python3 "))
         self.assertIn("--login my-login", first["commands"]["submit"])

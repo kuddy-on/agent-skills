@@ -14,8 +14,6 @@ SEMVER = re.compile(
     r"(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
     r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$"
 )
-USES_LINE = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)")
-PINNED_ACTION = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
 
 
 class ReleasePleaseConfigurationTests(unittest.TestCase):
@@ -61,29 +59,6 @@ class ReleasePleaseConfigurationTests(unittest.TestCase):
         self.assertIn("RELEASE_APP_CLIENT_ID", workflow)
         self.assertIn("RELEASE_APP_PRIVATE_KEY", workflow)
         self.assertNotIn("RELEASE_PLEASE_TOKEN", workflow)
-
-    def test_all_workflows_pin_actions_to_full_commit_shas(self) -> None:
-        workflow_files = sorted(WORKFLOWS_DIR.glob("*.yml"))
-        self.assertTrue(workflow_files, "expected workflow files")
-
-        for path in workflow_files:
-            content = path.read_text(encoding="utf-8")
-            with self.subTest(workflow=path.name):
-                self.assertNotIn("ubuntu-latest", content)
-                matches = [
-                    match.group(1)
-                    for line in content.splitlines()
-                    if (match := USES_LINE.match(line))
-                ]
-                self.assertTrue(matches, f"expected uses: steps in {path.name}")
-                for ref in matches:
-                    if ref.startswith("./"):
-                        continue
-                    self.assertRegex(
-                        ref,
-                        PINNED_ACTION,
-                        f"{path.name} must pin {ref!r} to a 40-char commit SHA",
-                    )
 
 
 if __name__ == "__main__":

@@ -35,6 +35,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes shellcheck
       - run: scripts/check.sh
+      - run: ruby scripts/check_workflows.rb
 
   unit:
     runs-on: ubuntu-24.04

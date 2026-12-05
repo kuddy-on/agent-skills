@@ -3,8 +3,8 @@
 [![Test](https://github.com/kuddy-on/agent-skills/actions/workflows/test.yml/badge.svg)](https://github.com/kuddy-on/agent-skills/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Reusable Agent Skills for organizing workspaces and reviewing, merging, and
-releasing repositories hosted on Gitea.
+Reusable Agent Skills for organizing workspaces and reviewing Gitea pull
+requests, plus command-line tools for Gitea merges and releases.
 
 [简体中文](README.zh-CN.md)
 
@@ -13,13 +13,7 @@ releasing repositories hosted on Gitea.
 | Skill | Purpose |
 | --- | --- |
 | `gitea-review` | Review or re-review a Gitea pull request and submit a formal review. |
-| `gitea-merge` | Merge an ordinary pull request with gated rebase, squash, or merge commit; squash titles are Release Please-compatible, and merged feature branches are deleted by default. |
-| `gitea-release` | Merge a Release Please pull request and verify its workflow, tag, and Gitea Release. |
 | `organize-workspace` | Plan or inventory multi-project and operations workspaces, decide file ownership, and carry out authorized reorganization. |
-
-Each skill can be installed and used independently. `gitea-release` does not
-depend on `gitea-merge` and only operates on an existing Release Please pull
-request.
 
 `gitea-review` classifies PR size from metadata, then delegates the review to
 one reusable worker with no inherited conversation. Fast and focused reviews
@@ -36,7 +30,17 @@ and on-demand reading of relevant records. Example request: "Use
 $organize-workspace to inventory this workspace and propose a layout without
 moving any files."
 
-## Performance benchmark
+## Gitea command-line tools
+
+From an Agent Skills checkout, run the merge or release helper with the target
+Git checkout and PR number. Use `--help` for the available options.
+
+```bash
+skills/gitea-merge/scripts/merge.py --repo /path/to/checkout --pr 123
+skills/gitea-release/scripts/release.py --repo /path/to/checkout --release-pr 124
+```
+
+## Historical performance benchmark
 
 On 2026-11-27 (commit `5dddb20`), the isolated Docker benchmark ran three
 matched Skill/baseline pairs for each Gitea workflow with `gpt-6.2-sol`, medium
@@ -75,7 +79,7 @@ reproduction details.
 
 - An agent runtime that supports the [Agent Skills](https://agentskills.io/)
   format
-- For Gitea skills: Git, Python 3.11 or newer, and
+- For Gitea review and command-line tools: Git, Python 3.11 or newer, and
   [Tea](https://gitea.com/gitea/tea) configured for the target Gitea instance
 - For `organize-workspace`: filesystem access for inventory or moves, and Git
   when inspecting repositories; no Python or Tea dependency
@@ -95,7 +99,7 @@ npx skills add kuddy-on/agent-skills --skill '*' --global --agent codex --yes
 Install one skill:
 
 ```bash
-npx skills add kuddy-on/agent-skills --skill gitea-merge --global --agent codex --yes
+npx skills add kuddy-on/agent-skills --skill gitea-review --global --agent codex --yes
 ```
 
 ## Updating
@@ -109,11 +113,8 @@ command again when a skill is newly added or renamed.
 
 ## Sandbox permissions
 
-The three Gitea skills access Gitea over the network. In a managed sandbox, the
-agent must request network escalation on the first script invocation instead of first
-running Tea in the restricted sandbox. The scripts are directly executable so
-an approval can be scoped to the individual script rather than to a general
-Python interpreter.
+The Gitea scripts need network access to the target instance. In a managed
+sandbox, scope network approval to the script you are running.
 
 `organize-workspace` needs only the access required by the requested inventory
 or moves. A layout proposal does not authorize filesystem changes or service
@@ -152,8 +153,8 @@ finishes. It never uses a configured production Gitea account.
 agent-skills/
 ├── scripts/
 ├── skills/
-│   ├── gitea-merge/
-│   ├── gitea-release/
+│   ├── gitea-merge/scripts/
+│   ├── gitea-release/scripts/
 │   ├── gitea-review/
 │   └── organize-workspace/
 ├── tests/
