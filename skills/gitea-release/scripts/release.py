@@ -260,23 +260,33 @@ class Publisher:
         return result
 
     def api_for_login(self, endpoint: str, login: str) -> Any:
-        result = self.command(["tea", "api", "--login", login, endpoint], check=False)
+        result = self.command(
+            ["tea", "api", "--login", login, "--include", endpoint], check=False
+        )
         if result.returncode:
             detail = result.stderr.strip() or result.stdout.strip()
             raise ReleaseError(f"tea api failed for login {login!r}: {detail}")
+
+        status = api_response_status(result)
+        if status is None:
+            raise ReleaseError(
+                f"Gitea API did not include an HTTP status for {endpoint}"
+            )
+        if not 200 <= status < 300:
+            detail = format_api_failure(result) or f"HTTP {status}"
+            if is_network_error(detail):
+                raise NetworkAccessRequired(
+                    "Gitea network access failed; rerun the same command with sandbox "
+                    f"network escalation: {detail}"
+                )
+            raise ReleaseError(f"Gitea API error for {endpoint}: {detail}")
+
         try:
-            value = json.loads(result.stdout)
+            return json.loads(api_response_body(result))
         except json.JSONDecodeError as exc:
             raise ReleaseError(
                 f"Gitea API returned invalid JSON for {endpoint}"
             ) from exc
-        message = str(value.get("message") or "") if isinstance(value, dict) else ""
-        if message and is_network_error(message):
-            raise NetworkAccessRequired(
-                "Gitea network access failed; rerun the same command with sandbox "
-                f"network escalation: {message}"
-            )
-        return value
 
     def api(self, endpoint: str) -> Any:
         if not self.login or not self.owner or not self.repo_name:
@@ -284,10 +294,7 @@ class Publisher:
         resolved = endpoint.replace("{owner}", self.owner).replace(
             "{repo}", self.repo_name
         )
-        value = self.api_for_login(resolved, self.login)
-        if isinstance(value, dict) and value.get("message"):
-            raise ReleaseError(f"Gitea API error for {resolved}: {value['message']}")
-        return value
+        return self.api_for_login(resolved, self.login)
 
     def api_paginated(
         self,

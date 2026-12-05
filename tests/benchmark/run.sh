@@ -13,7 +13,15 @@ AUTH_FILE="${1:-}"
 REQUESTED_CASE="${2:-all}"
 
 if [[ -z "$AUTH_FILE" ]]; then
-  printf 'usage: %s AUTH_JSON [all|merge|review|release]\n' "$0" >&2
+  printf 'usage: %s AUTH_JSON [all|review]\n' "$0" >&2
+  exit 2
+fi
+if [[ "$REQUESTED_CASE" == merge || "$REQUESTED_CASE" == release ]]; then
+  printf 'replay the %s skill benchmark from historical commit 5dddb20\n' "$REQUESTED_CASE" >&2
+  exit 2
+fi
+if [[ "$REQUESTED_CASE" != all && "$REQUESTED_CASE" != review ]]; then
+  printf 'unknown benchmark case: %s\n' "$REQUESTED_CASE" >&2
   exit 2
 fi
 if [[ -z "$MODEL" ]]; then
@@ -29,10 +37,6 @@ done
 AUTH_FILE="$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$AUTH_FILE")"
 [[ -f "$AUTH_FILE" ]] || {
   printf 'auth file not found: %s\n' "$AUTH_FILE" >&2
-  exit 2
-}
-[[ "$REQUESTED_CASE" =~ ^(all|merge|review|release)$ ]] || {
-  printf 'unknown benchmark case: %s\n' "$REQUESTED_CASE" >&2
   exit 2
 }
 [[ "$REPETITIONS" =~ ^[1-9][0-9]*$ ]] || {
@@ -61,7 +65,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 if [[ "$REQUESTED_CASE" == all ]]; then
-  CASES=(merge review release)
+  CASES=(review)
 else
   CASES=("$REQUESTED_CASE")
 fi

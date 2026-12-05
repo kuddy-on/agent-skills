@@ -3,7 +3,7 @@
 [![Test](https://github.com/kuddy-on/agent-skills/actions/workflows/test.yml/badge.svg)](https://github.com/kuddy-on/agent-skills/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-一组可复用的 Agent Skills，用于组织工作区，以及审查、合并和发布托管在 Gitea 上的仓库。
+用于组织工作区和审查 Gitea Pull Request 的 Agent Skills，以及用于合并和发布的命令行工具。
 
 [English](README.md)
 
@@ -12,12 +12,7 @@
 | Skill | 用途 |
 | --- | --- |
 | `gitea-review` | 审查或复审 Gitea Pull Request，并提交正式 Review。 |
-| `gitea-merge` | 通过受门禁保护的 rebase、squash 或 merge commit 合并普通 Pull Request；squash 标题兼容 Release Please，且默认删除已合并的特性分支。 |
-| `gitea-release` | 合并 Release Please Pull Request，并验证 Workflow、Tag 和 Gitea Release。 |
 | `organize-workspace` | 规划或盘点多项目与运维工作区、判断文件归属，并按授权执行目录整理。 |
-
-各 Skill 均可独立安装和使用。`gitea-release` 不依赖 `gitea-merge`，并且只处理已经
-存在的 Release Please Pull Request。
 
 `gitea-review` 会先根据元数据判断 PR 规模，再交给一个不继承当前对话且可复用的 worker。
 快速和聚焦复审要求标准档（`standard`），中型 PR 要求进阶档（`advanced`），大型 PR
@@ -29,7 +24,16 @@
 任务导航按规模分层，相关记录按需读取，避免将全部历史清单放入根 README。
 调用示例：“使用 $organize-workspace 只读盘点当前工作区并给出布局建议，不移动文件。”
 
-## 性能评测
+## Gitea 命令行工具
+
+在本仓库目录执行合并或发布脚本，传入目标 Git 仓库路径和 PR 编号。用 `--help` 查看可用选项。
+
+```bash
+skills/gitea-merge/scripts/merge.py --repo /path/to/checkout --pr 123
+skills/gitea-release/scripts/release.py --repo /path/to/checkout --release-pr 124
+```
+
+## 历史性能评测
 
 2026-11-27（基线提交 `5dddb20`）使用隔离 Docker 基准环境，对三个 Gitea 工作流分别
 执行了 3 组 Skill/baseline 配对评测；本轮受控对照选用 `gpt-6.2-sol`、medium
@@ -61,7 +65,7 @@ reasoning（仅为该轮评测选定，并非技能或脚本默认配置），�
 ## 环境要求
 
 - 支持 [Agent Skills](https://agentskills.io/) 格式的 Agent 运行环境
-- Gitea 技能需要 Git、Python 3.11 或更高版本，以及已为目标实例配置的
+- Gitea 审查技能和命令行工具需要 Git、Python 3.11 或更高版本，以及已为目标实例配置的
   [Tea](https://gitea.com/gitea/tea)
 - `organize-workspace` 盘点或迁移时需要文件系统访问，检查仓库时需要 Git；不依赖 Python 或 Tea
 - 使用 `skills` CLI 安装时需要 Node.js 和 npm
@@ -79,7 +83,7 @@ npx skills add kuddy-on/agent-skills --skill '*' --global --agent codex --yes
 安装单个 Skill：
 
 ```bash
-npx skills add kuddy-on/agent-skills --skill gitea-merge --global --agent codex --yes
+npx skills add kuddy-on/agent-skills --skill gitea-review --global --agent codex --yes
 ```
 
 ## 更新
@@ -92,9 +96,7 @@ npx skills update --global --yes
 
 ## 沙盒权限
 
-三个 Gitea Skill 需要通过网络访问 Gitea。在受管理的沙盒中，Agent 应在第一次执行脚本时
-直接申请网络提权，不应先在受限沙盒中运行 Tea。脚本可以直接执行，因此长期授权可以
-限制到具体脚本，而不是放开通用 Python 解释器。
+Gitea 脚本需要访问目标实例。在受管理的沙盒中，可为实际执行的脚本单独申请网络权限。
 
 `organize-workspace` 只需取得本次盘点或迁移所需的访问权限。请求布局建议不授权修改
 文件系统或操作服务。
@@ -130,8 +132,8 @@ tests/integration/run.sh
 agent-skills/
 ├── scripts/
 ├── skills/
-│   ├── gitea-merge/
-│   ├── gitea-release/
+│   ├── gitea-merge/scripts/
+│   ├── gitea-release/scripts/
 │   ├── gitea-review/
 │   └── organize-workspace/
 ├── tests/

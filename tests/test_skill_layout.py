@@ -1,13 +1,19 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
 import stat
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_ROOT = ROOT / "skills"
+STANDALONE_GITEA_TOOLS = ("gitea-merge", "gitea-release")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 YAML_KEY = re.compile(r"^[a-z][a-z0-9_-]*$")
 INTERFACE_ENTRY = re.compile(r"^  ([a-z][a-z0-9_]*):\s+(.+)$")
@@ -60,7 +66,9 @@ def read_interface(path: Path) -> dict[str, str]:
 class SkillLayoutTests(unittest.TestCase):
     def setUp(self) -> None:
         self.skill_dirs = sorted(
-            path for path in SKILLS_ROOT.iterdir() if path.is_dir()
+            path
+            for path in SKILLS_ROOT.iterdir()
+            if path.is_dir() and path.name not in STANDALONE_GITEA_TOOLS
         )
         self.assertTrue(
             self.skill_dirs, "the repository must contain at least one skill"
@@ -91,15 +99,48 @@ class SkillLayoutTests(unittest.TestCase):
                 self.assertIn(f"${skill_dir.name}", interface["default_prompt"])
 
     def test_python_scripts_are_executable(self) -> None:
-        for skill_dir in self.skill_dirs:
-            scripts = sorted((skill_dir / "scripts").glob("*.py"))
-            for script in scripts:
-                with self.subTest(script=script.relative_to(ROOT)):
-                    self.assertEqual(
-                        script.read_text(encoding="utf-8").splitlines()[0],
-                        "#!/usr/bin/env python3",
-                    )
-                    self.assertTrue(script.stat().st_mode & stat.S_IXUSR)
+        for script in sorted(SKILLS_ROOT.glob("*/scripts/*.py")):
+            with self.subTest(script=script.relative_to(ROOT)):
+                self.assertEqual(
+                    script.read_text(encoding="utf-8").splitlines()[0],
+                    "#!/usr/bin/env python3",
+                )
+                self.assertTrue(script.stat().st_mode & stat.S_IXUSR)
+
+    def test_standalone_gitea_tools_are_not_discovered_as_skills(self) -> None:
+        for name in STANDALONE_GITEA_TOOLS:
+            with self.subTest(tool=name):
+                self.assertFalse((SKILLS_ROOT / name / "SKILL.md").exists())
+                self.assertFalse(
+                    (SKILLS_ROOT / name / "agents" / "openai.yaml").exists()
+                )
+
+    def test_gitea_scripts_start_from_independent_installations(self) -> None:
+        env = os.environ.copy()
+        env.pop("PYTHONPATH", None)
+        env["PYTHONNOUSERSITE"] = "1"
+        for name, script in (
+            ("gitea-merge", "merge.py"),
+            ("gitea-release", "release.py"),
+            ("gitea-review", "review_pr.py"),
+        ):
+            with self.subTest(skill=name), tempfile.TemporaryDirectory() as directory:
+                checkout = Path(directory)
+                installed = checkout / name
+                shutil.copytree(
+                    SKILLS_ROOT / name,
+                    installed,
+                    ignore=shutil.ignore_patterns("__pycache__"),
+                )
+                result = subprocess.run(
+                    [sys.executable, str(installed / "scripts" / script), "--help"],
+                    cwd=checkout,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_shell_scripts_use_bash_strict_mode(self) -> None:
         shell_scripts = sorted(
